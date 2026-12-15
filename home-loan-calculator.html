@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Loan Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Roboto Mono and Consolas both draw a slash through the zero */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000000;
+    color: #1f2933;
+    font-family: "Roboto Mono", Consolas, "Courier New", monospace;
+    font-size: 17px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .card {
+    width: 100%;
+    max-width: 440px;
+    margin: 24px;
+    padding: 32px 28px;
+    background: #ffffff;
+    border: 1px solid #d9dde3;
+    border-radius: 10px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .sub {
+    margin: 0 0 24px;
+    font-size: 14px;
+    color: #52606d;
+  }
+  .field { margin-bottom: 16px; }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .input-wrap {
+    position: relative;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+  .input-wrap span {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #52606d;
+    pointer-events: none;
+  }
+  .prefix { left: 12px; }
+  .suffix { right: 12px; }
+  input {
+    width: 100%;
+    padding: 10px 30px;
+    font: inherit;
+    font-size: 18px;
+    text-align: center;
+    color: #1f2933;
+    background: #ffffff;
+    border: 1px solid #b8c0cc;
+    border-radius: 6px;
+  }
+  input:focus {
+    outline: none;
+    border-color: #2f5fa7;
+  }
+  button {
+    margin-top: 8px;
+    padding: 12px 36px;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+    background: #2f5fa7;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button:hover { background: #264d88; }
+  .error {
+    min-height: 1.5em;
+    margin: 12px 0 0;
+    font-size: 14px;
+    color: #b42318;
+  }
+  .result {
+    display: none;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #d9dde3;
+  }
+  .result .label {
+    font-size: 15px;
+    color: #52606d;
+  }
+  .result .total {
+    margin: 4px 0 16px;
+    font-size: 34px;
+    font-weight: 700;
+  }
+  .breakdown {
+    margin: 0 auto;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  .breakdown td { padding: 3px 10px; }
+  .breakdown td:first-child { text-align: right; color: #52606d; }
+  .breakdown td:last-child { text-align: left; }
+  /* Phones: smaller outer margin and padding so the fields get more width */
+  @media (max-width: 420px) {
+    .card { margin: 12px; padding: 24px 16px; }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Home Loan Calculator</h1>
+    <p class="sub">30-year fixed mortgage</p>
+
+    <div class="field">
+      <label for="price">Purchase Price</label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input id="price" type="text" inputmode="numeric" data-kind="dollars" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="down">Down Payment</label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input id="down" type="text" inputmode="numeric" data-kind="dollars" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="rate">Interest Rate</label>
+      <div class="input-wrap">
+        <input id="rate" type="text" inputmode="decimal" data-kind="rate" value="6.5" autocomplete="off">
+        <span class="suffix">%</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="taxes">Annual Taxes</label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input id="taxes" type="text" inputmode="numeric" data-kind="dollars" value="4,000" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="insurance">Annual Homeowners Insurance</label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input id="insurance" type="text" inputmode="numeric" data-kind="dollars" value="6,000" autocomplete="off">
+      </div>
+    </div>
+
+    <button id="calc" type="button">Calculate</button>
+    <p class="error" id="error"></p>
+
+    <section class="result" id="result">
+      <div class="label">Estimated Monthly Payment</div>
+      <div class="total" id="total"></div>
+      <table class="breakdown">
+        <tr><td>Loan amount</td><td id="loanAmt"></td></tr>
+        <tr><td>Principal &amp; interest</td><td id="pi"></td></tr>
+        <tr><td>Taxes</td><td id="taxMo"></td></tr>
+        <tr><td>Insurance</td><td id="insMo"></td></tr>
+      </table>
+    </section>
+  </main>
+
+<script>
+  const TERM_MONTHS = 360;
+  const fmt = n => "$" + Math.round(n).toLocaleString("en-US");
+  const val = id => parseFloat(document.getElementById(id).value.replace(/,/g, "")) || 0;
+
+  // Allow numbers only: whole dollars for $ fields, one decimal point for the rate.
+  document.querySelectorAll("input").forEach(input => {
+    input.addEventListener("input", () => {
+      let v = input.value;
+      if (input.dataset.kind === "rate") {
+        v = v.replace(/[^0-9.]/g, "");
+        const i = v.indexOf(".");
+        if (i !== -1) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, "");
+        if (v !== input.value) input.value = v;
+      } else {
+        // Keep the cursor after the same digit once commas are re-inserted.
+        const caret = input.selectionStart;
+        const digitsBefore = v.slice(0, caret).replace(/[^0-9]/g, "").length;
+        const digits = v.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
+        const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        if (formatted !== input.value) {
+          input.value = formatted;
+          let pos = 0, seen = 0;
+          while (pos < formatted.length && seen < digitsBefore) {
+            if (/\d/.test(formatted[pos])) seen++;
+            pos++;
+          }
+          input.setSelectionRange(pos, pos);
+        }
+      }
+    });
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") calculate();
+      // Backspace/Delete next to a comma should remove the digit beyond it.
+      if (input.dataset.kind === "dollars" && input.selectionStart === input.selectionEnd) {
+        const p = input.selectionStart;
+        if (e.key === "Backspace" && input.value[p - 1] === ",") input.setSelectionRange(p - 1, p - 1);
+        if (e.key === "Delete" && input.value[p] === ",") input.setSelectionRange(p + 1, p + 1);
+      }
+    });
+  });
+
+  function calculate() {
+    const err = document.getElementById("error");
+    const result = document.getElementById("result");
+    err.textContent = "";
+
+    const price = val("price");
+    const down = val("down");
+    const rate = val("rate");
+    const taxes = val("taxes");
+    const insurance = val("insurance");
+
+    if (price <= 0) { err.textContent = "Please enter a purchase price."; result.style.display = "none"; return; }
+    if (down > price) { err.textContent = "Down payment can't exceed the purchase price."; result.style.display = "none"; return; }
+
+    const loan = price - down;
+    const r = rate / 100 / 12;
+    const pi = r === 0 ? loan / TERM_MONTHS
+                       : loan * r * Math.pow(1 + r, TERM_MONTHS) / (Math.pow(1 + r, TERM_MONTHS) - 1);
+    const taxMo = taxes / 12;
+    const insMo = insurance / 12;
+
+    document.getElementById("total").textContent = fmt(pi + taxMo + insMo);
+    document.getElementById("loanAmt").textContent = fmt(loan);
+    document.getElementById("pi").textContent = fmt(pi);
+    document.getElementById("taxMo").textContent = fmt(taxMo);
+    document.getElementById("insMo").textContent = fmt(insMo);
+    result.style.display = "block";
+  }
+
+  document.getElementById("calc").addEventListener("click", calculate);
+
+  // Focus the first field only on devices with a mouse, so phones don't open the keyboard on load.
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    document.querySelector("input").focus();
+  }
+</script>
+</body>
+</html>
